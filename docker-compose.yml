@@ -1,13 +1,16 @@
 version: '3.8'
 
 services:
+  # ============================================
+  # BANCO DE DADOS (PostgreSQL)
+  # ============================================
   db:
     image: postgres:15-alpine3.18
     container_name: contas_db
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 95145
-      POSTGRES_DB: contas_db
+      POSTGRES_USER: postgres          # ← Usuário padrão do PostgreSQL
+      POSTGRES_PASSWORD: 95145         # ← Sua senha
+      POSTGRES_DB: contas_db           # ← Banco de dados que será criado
     ports:
       - "5432:5432"
     volumes:
@@ -31,8 +34,8 @@ services:
       - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/contas_db
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: 95145
+      SPRING_DATASOURCE_USERNAME: postgres      # ← Deve bater com POSTGRES_USER
+      SPRING_DATASOURCE_PASSWORD: 95145         # ← Deve bater com POSTGRES_PASSWORD
       SPRING_FLYWAY_ENABLED: "true"
     depends_on:
       db:

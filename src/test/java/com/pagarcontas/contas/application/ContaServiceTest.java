@@ -1,24 +1,26 @@
 package com.pagarcontas.contas.application;
 
 import com.pagarcontas.contas.domain.Conta;
+import com.pagarcontas.contas.api.dto.ContaRequestDTO;
+import com.pagarcontas.contas.api.dto.ContaResponseDTO;
 import com.pagarcontas.contas.infrastructure.ContaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-/**
- * TESTE UNITÁRIO: CONTA SERVICE
- *
- * @ExtendWith - Habilita Mockito no JUnit 5
- */
+
 @ExtendWith(MockitoExtension.class)
 public class ContaServiceTest {
 
@@ -28,20 +30,26 @@ public class ContaServiceTest {
     @InjectMocks
     private ContaService service;
 
-    /**
-     * TESTE 1: Criar conta com sucesso
-     */
+
     @Test
     public void deveCriarContaComSucesso() {
         // Arrange
-        Conta conta = new Conta();
-        conta.setDescricao("Internet");
-        conta.setValor(new BigDecimal("150.00"));
-        conta.setDataVencimento(LocalDate.now().plusDays(10));
-        when(repository.save(any(Conta.class))).thenReturn(conta);
+        ContaRequestDTO dto = new ContaRequestDTO();
+        dto.setDescricao("Internet");
+        dto.setValor(new BigDecimal("150.00"));
+        dto.setDataVencimento(LocalDate.now().plusDays(10));
+        
+        Conta contaSalva = new Conta();
+        contaSalva.setId(1L);
+        contaSalva.setDescricao(dto.getDescricao());
+        contaSalva.setValor(dto.getValor());
+        contaSalva.setDataVencimento(dto.getDataVencimento());
+        contaSalva.setSituacao(Conta.Situacao.PENDENTE);
+
+        when(repository.save(any(Conta.class))).thenReturn(contaSalva);
 
         // Act
-        Conta resultado = service.criar(conta);
+        ContaResponseDTO resultado = service.criar(dto);
 
         // Assert
         assertNotNull(resultado);
@@ -49,26 +57,22 @@ public class ContaServiceTest {
         verify(repository, times(1)).save(any(Conta.class));
     }
 
-    /**
-     * TESTE 2: Erro ao criar com valor zero
-     */
+
     @Test
     public void deveLancarErroAoCriarComValorZero() {
-        Conta conta = new Conta();
-        conta.setDescricao("Teste");
-        conta.setValor(BigDecimal.ZERO);
-        conta.setDataVencimento(LocalDate.now());
+        ContaRequestDTO dto = new ContaRequestDTO();
+        dto.setDescricao("Teste");
+        dto.setValor(BigDecimal.ZERO);
+        dto.setDataVencimento(LocalDate.now());
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> service.criar(conta)
+                () -> service.criar(dto)
         );
         assertTrue(exception.getMessage().contains("valor"));
     }
 
-    /**
-     * TESTE 3: Pagar conta com sucesso
-     */
+
     @Test
     public void devePagarContaComSucesso() {
         Conta conta = new Conta();
@@ -77,14 +81,12 @@ public class ContaServiceTest {
         when(repository.findById(1L)).thenReturn(Optional.of(conta));
         when(repository.save(any(Conta.class))).thenReturn(conta);
 
-        Conta resultado = service.pagarConta(1L);
+        ContaResponseDTO resultado = service.pagarConta(1L);
 
         assertEquals(Conta.Situacao.PAGO, resultado.getSituacao());
     }
 
-    /**
-     * TESTE 4: Erro ao pagar conta inexistente
-     */
+
     @Test
     public void deveLancarErroAoPagarContaInexistente() {
         when(repository.findById(999L)).thenReturn(Optional.empty());

@@ -1,7 +1,8 @@
 package com.pagarcontas.contas.api;
 
 import com.pagarcontas.contas.application.ContaService;
-import com.pagarcontas.contas.domain.Conta;
+import com.pagarcontas.contas.api.dto.ContaRequestDTO;
+import com.pagarcontas.contas.api.dto.ContaResponseDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -23,22 +24,22 @@ public class ContaController {
     }
 
     @PostMapping
-    public ResponseEntity<Conta> criar(@RequestBody Conta conta) {
-        return ResponseEntity.ok(service.criar(conta));
+    public ResponseEntity<ContaResponseDTO> criar(@RequestBody ContaRequestDTO dto) {
+        return ResponseEntity.ok(service.criar(dto));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Conta> atualizar(@PathVariable Long id, @RequestBody Conta conta) {
-        return ResponseEntity.ok(service.atualizar(id, conta));
+    public ResponseEntity<ContaResponseDTO> atualizar(@PathVariable Long id, @RequestBody ContaRequestDTO dto) {
+        return ResponseEntity.ok(service.atualizar(id, dto));
     }
 
     @PatchMapping("/{id}/pagar")
-    public ResponseEntity<Conta> pagar(@PathVariable Long id) {
+    public ResponseEntity<ContaResponseDTO> pagar(@PathVariable Long id) {
         return ResponseEntity.ok(service.pagarConta(id));
     }
 
     @GetMapping
-    public ResponseEntity<Page<Conta>> listar(
+    public ResponseEntity<Page<ContaResponseDTO>> listar(
             @RequestParam(required = false) LocalDate inicio,
             @RequestParam(required = false) LocalDate fim,
             @RequestParam(required = false) String descricao,
@@ -47,7 +48,7 @@ public class ContaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Conta> buscar(@PathVariable Long id) {
+    public ResponseEntity<ContaResponseDTO> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
@@ -56,11 +57,6 @@ public class ContaController {
             @RequestParam LocalDate inicio,
             @RequestParam LocalDate fim) {
         return ResponseEntity.ok(service.totalPagoPorPeriodo(inicio, fim));
-    }
-
-    @PatchMapping("/{id}/atrasar")
-    public ResponseEntity<Conta> marcarAtrasado(@PathVariable Long id) {
-        return ResponseEntity.ok(service.marcarComoAtrasado(id));
     }
 
     @PostMapping("/importar")
@@ -72,4 +68,6 @@ public class ContaController {
             return ResponseEntity.badRequest().body("Erro: " + e.getMessage());
         }
     }
+
+
 }

@@ -1,14 +1,97 @@
+# ============================================
+# IDE e Editores
+# ============================================
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+
+# ============================================
+# Build e Compilação (Maven/Java)
+# ============================================
 target/
 *.jar
 *.war
+*.ear
 *.class
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildinfo/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ============================================
+# Logs e Temporários
+# ============================================
 *.log
-.env
-*.token
-*.key
-application-local.properties
-application.properties
-.idea/
-.vscode/
+logs/
+temp/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# ============================================
+# Sistema Operacional
+# ============================================
 .DS_Store
 Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ============================================
+# Sensível e Segurança (NUNCA COMMITAR)
+# ============================================
+*.key
+*.pem
+*.crt
+*.p12
+.env
+.env.local
+.env.*.local
+*.token
+*.secret
+application-local.properties
+application-prod.properties
+secrets/
+config/credentials.json
+
+# ============================================
+# Docker (opcional - manter compose)
+# ============================================
+!.dockerignore
+!Dockerfile
+!docker-compose.yml
+.docker/
+
+# ============================================
+# Documentação gerada
+# ============================================
+javadoc/
+*.pdf
+*.docx
+
+# ============================================
+# Node/JavaScript (se usar frontend)
+# ============================================
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# ============================================
+# Python (se usar scripts)
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
